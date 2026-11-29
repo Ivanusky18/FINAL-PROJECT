@@ -20,7 +20,7 @@ class Chef:
         self.acting = False
 
         # Initially the chef will be facing down
-        self.direction = "down"    
+        self.__direction = "down"    
 
         # The position attribute will be private, so we will not create a setter for it
         POSITIONS = ("upper", "lower")
@@ -46,6 +46,11 @@ class Chef:
     def y(self) -> int:
         return self.__y
 
+    @property
+    def direction(self) -> str:
+        """ Read only: the direction only changes when the chef moves """
+        return self.__direction
+    
     @property
     def image(self) -> tuple:
         """ The image will be a read only attribute, that will depend initially on the POSITION
@@ -83,6 +88,10 @@ class Chef:
     def has_dish(self) -> bool:
         return self.__has_dish
 
+    @property
+    def acting(self) -> bool:
+        return self.__acting
+
     # Setters
     @x.setter
     def x(self, x: int):
@@ -109,8 +118,15 @@ class Chef:
         else:
             self.__has_dish = dish
 
+    @acting.setter
+    def acting(self, acting: bool):
+        if not isinstance(acting, bool):
+            raise TypeError("The acting attribute must be bool")
+        else:
+            self.__acting = acting
+
     # Methods
-    def move(self, direction: str, board_x_size: int, board_y_size: int):
+    def move(self, direction: str, board_x_size: int, board_y_size: int, blocked: bool):
         """
         This method moves the chef. No obstacles in the board are considered.
         :param direction: a string which can be 'left' or 'right'
@@ -134,24 +150,27 @@ class Chef:
             raise ValueError("The board_y_size must be a positive integer")
         elif direction.lower() not in DIRECTIONS:
             raise ValueError("The direction must be 'left', 'right', 'up' or 'down'")
+        elif not isinstance(blocked, bool):
+            raise TypeError("The blocked parameter must be a boolean")
         
         # We convert the direction to lower case to avoid problems with upper case letters
         direction = direction.lower()
-        self.direction = direction
+        self.__direction = direction
         
         # The (0, 0) position of the chef is the top left corner of the sprite. 
         # We can move the chef to the right if the rightmost x-coordinate of the chef is less than the board size. 
         # It will be the x-coordinate of the chef plus the width of the sprite. 
         # The width of the sprite is the 4th element of the image tuple.
-        if direction == "right" and self.x + self.image[3] < board_x_size:
-            self.x += 1
-        # We can move the chef to the left if its x-coordinate is > 0
-        elif direction == "left" and self.x > 0:
-            self.x -= 1
-        elif direction == "down" and self.y + self.image[4] < board_y_size:
-            self.y += 1
-        elif direction == "up" and self.y > 0:
-            self.y -= 1
+        if not blocked:
+            if direction == "right" and self.x + self.image[3] < board_x_size:
+                self.x += 1
+            # We can move the chef to the left if its x-coordinate is > 0
+            elif direction == "left" and self.x > 0:
+                self.x -= 1
+            elif direction == "down" and self.y + self.image[4] < board_y_size:
+                self.y += 1
+            elif direction == "up" and self.y > 0:
+                self.y -= 1
 
         # Checking if the chef actually moved
         if self.x != old_x or self.y != old_y:
@@ -165,6 +184,6 @@ class Chef:
                 self.walk_frame = not self.walk_frame
                 self.walk_counter = 0
 
-    def act(self):
-        """ This method changes the value of the acting attribute """
-        self.acting = not self.acting
+    # def act(self):
+        # """ This method changes the value of the acting attribute """
+        # self.acting = not self.acting
