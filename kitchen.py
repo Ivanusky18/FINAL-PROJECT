@@ -1,10 +1,31 @@
+# Importing the stations class (one of t he difficulties we found during the developing)
+from stations import Station
+
 class Kitchen:
-    def __init__(self, textures: dict, sprites: dict, dimensions: dict, walkable_textures = dict):
+    """ This class contains the space where the chefs move and work """
+    def __init__(self, textures: dict, sprites: dict, dimensions: dict, walkable_textures: list, stations: list, station_config: dict):
+        """ Method that creates the kitchen.
+        :param textures: all the different blocks that compose the layout
+        :param sprites: the sprites for each of those textures
+        :param dimensions: the sizes of the sprites used for this class
+        :param walkable_textures: contains all the textures in which the chefs can move (just the floor)
+        :param stations: those textures cataloged as stations, that can be used to perform different mechanics
+        :param station_config: only 
+        """
+
         # Setting the attributes
         self.__textures = textures
         self.__sprites = sprites
         self.__dimensions = dimensions
         self.__walkable_textures = walkable_textures
+        self.__stations = {}
+        for key in self.__textures:
+            row = int(key)
+            for column in range(len(self.__textures[key])):
+                texture = self.__textures[key][column]
+                # Only the textures in the list of stations become Station objects
+                if texture in stations:
+                    self.__stations[(row, column)] = Station(texture, station_config)
 
     # Properties
     @property
@@ -25,6 +46,19 @@ class Kitchen:
                 scanner.append((text, x, y))
         return scanner
 
+    @property
+    def dishes(self) -> list:
+        """ Read only: the dishes left on the stations, as a list of tuples (x, y, image) to draw them """
+        result = []
+        for tile in self.__stations:
+            station = self.__stations[tile]
+            if station.has_station_dish:
+                # tile is (row, column): we turn it into the pixel coordinates of the tile
+                x = tile[1] * self.__dimensions["sprite_width"]
+                y = 32 + tile[0] * self.__dimensions["sprite_height"]
+                result.append((x, y, station.dish.image))
+        return result
+
     # Methods
     def image(self, texture: str) -> tuple:
         """ Returns the image of a texture as pyxel needs it:
@@ -36,8 +70,7 @@ class Kitchen:
                 self.__dimensions["sprite_height"])
              
     def collition(self, x: int, y: int) -> bool:
-        """ Returns True if a chef placed at (chef_x, chef_y) would touch a
-        texture that is not walkable """
+        """ Returns True if a chef placed at (chef_x, chef_y) would touch a texture that is not walkable """
         height = self.__dimensions["sprite_height"]
         width = self.__dimensions["sprite_width"]
         collition = False
@@ -47,3 +80,12 @@ class Kitchen:
             if touches and element[0] not in self.__walkable_textures:
                 collition = True
         return collition
+
+    # Methods for station
+    def act(self, chef):
+        """ The chef uses the station of the tile they are facing
+        :param chef: the chef that pressed the action key
+        """
+        tile = chef.facing_tile
+        if tile in self.__stations:
+            self.__stations[tile].interact(chef)     

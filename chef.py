@@ -1,10 +1,13 @@
 class Chef:
-    """ It may or not have a dish. It may or not be acting """
-    def __init__(self, x: int, y: int, pos: str, configuration: dict, dimensions: dict, ):
-        """ Init method of the class
+    """ This class contains the two chefs controlled by the player or the players """
+    def __init__(self, x: int, y: int, pos: str, configuration: dict, dimensions: dict, service_board_height: int):
+        """ Init method of the chef class
         :param x: the x of the chef
         :param y: the y of the chef
-        :param pos: the position (x, y) of the chef
+        :param pos: the position of the chef (upper or lower)
+        :param configuration: the 
+        :param dimensions: the sizes of the sprites used for this class
+        :param service_board_height: the height of the service board, where the kitchen starts
         """
 
         # Setting the attributes
@@ -12,24 +15,21 @@ class Chef:
         self.y = y
         self.__configuration = configuration
         self.__dimensions = dimensions
-        
+        self.__service_board_height = service_board_height
+
         # Initially the chef will have no dish
-        self.has_dish = False
-                        
-        # Initially the chef will not be acting
-        self.acting = False
+        self.__dish = None
 
         # Initially the chef will be facing down
         self.__direction = "down"    
 
-        # The position attribute will be private, so we will not create a setter for it
+        # The position attribute will be private, as it will not change, so we will not create a setter for it. As a result, we have to check its values here
         POSITIONS = ("upper", "lower")
         if not isinstance(pos, str):
             raise TypeError("The positions must be a string")
         elif pos.lower() not in POSITIONS:
             raise ValueError("The valid positions are " + str(POSITIONS))
         else:
-            # We mark the position to be constant as Chefs will never change area
             self.__POSITION = pos.lower()
 
         # Attributes to change the image of the chef while walking
@@ -68,7 +68,8 @@ class Chef:
         if self.direction == "left":
             width = -width
 
-        if self.acting:
+        # Walking animation
+        if self.has_dish:
             is_acting = "act"
         else:
             is_acting = "noact"
@@ -83,14 +84,42 @@ class Chef:
 
         result = (0, image_position[0], image_position[1], width, self.__dimensions["sprite_height"])
         return result
-
+    
+    # Read only properties
     @property
     def has_dish(self) -> bool:
-        return self.__has_dish
+        """ Read only: an attribute that informs if the chef carries a dish. Returns True if it does so """
+        return self.__dish is not None
 
     @property
-    def acting(self) -> bool:
-        return self.__acting
+    def dish(self):
+        """ Read only: the Dish the chef carries. It is only activated if has_dish is True, so it must be checked """
+        if self.__dish is None:
+            raise ValueError("The chef has no dish")
+        return self.__dish
+
+    @property
+    def facing_tile(self) -> tuple:
+        """ Read only: returns the row and column of the kitchen tile the chef is facing (corresponds to the layout from the json file) """
+        # The size of a tile is the size of a sprite
+        tile_width = self.__dimensions["sprite_width"]
+        tile_height = self.__dimensions["sprite_height"]
+
+        # Tile where the chef is. We use the centre of the sprite because the chef moves pixel by pixel. 
+        # The kitchen starts below the service board, so we subtract its height
+        column = (self.x + tile_width // 2) // tile_width
+        row = (self.y - self.__service_board_height + tile_height // 2) // tile_height
+
+        # We move one tile in the direction the chef is facing
+        if self.direction == "up":
+            row -= 1
+        elif self.direction == "down":
+            row += 1
+        elif self.direction == "left":
+            column -= 1
+        elif self.direction == "right":
+            column += 1
+        return (row, column)
 
     # Setters
     @x.setter
@@ -111,26 +140,14 @@ class Chef:
         else:
             self.__y = y
 
-    @has_dish.setter
-    def has_dish(self, dish: bool):
-        if not isinstance(dish, bool):
-            raise TypeError("The has_dish attribute must be bool")
-        else:
-            self.__has_dish = dish
-
-    @acting.setter
-    def acting(self, acting: bool):
-        if not isinstance(acting, bool):
-            raise TypeError("The acting attribute must be bool")
-        else:
-            self.__acting = acting
-
     # Methods
     def move(self, direction: str, board_x_size: int, board_y_size: int, blocked: bool):
         """
         This method moves the chef. No obstacles in the board are considered.
         :param direction: a string which can be 'left' or 'right'
         :param board_x_size: the horizontal size of the board, to check the limits
+        :param board_y_size: the vertical size of the board, to check the limits
+        :param blocked: 
         """
         # Saving the x and y positions to check if the chef has walked later
         old_x = self.x
@@ -178,12 +195,28 @@ class Chef:
         else:
             self.walking = False
 
+        # In case the chef is moving, the chef will be animated
         if self.walking:
             self.walk_counter += 1
             if self.walk_counter == 5:
                 self.walk_frame = not self.walk_frame
                 self.walk_counter = 0
 
-    # def act(self):
-        # """ This method changes the value of the acting attribute """
-        # self.acting = not self.acting
+    # Methods for the dishes
+    def take_dish(self, dish):
+        """ The chef takes a dish in their hands (from a station)
+        :param dish: the Dish object the chef carries
+        """
+        # A chef can only carry one dish at a time
+        if self.has_dish:
+            raise ValueError("The chef already has a dish")
+        self.__dish = dish
+
+    def leave_dish(self):
+        """ The chef leaves the dish they carry, so it can be put on a station
+        :return: the Dish object the chef leaves
+        """
+        # self.dish raises an error if the chef has no dish
+        dish = self.dish
+        self.__dish = None
+        return dish

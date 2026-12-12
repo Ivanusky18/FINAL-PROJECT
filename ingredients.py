@@ -1,4 +1,5 @@
 class Ingredient:
+    """ This class contains all the ingredients used in the preparations """
     def __init__(self, name: str, sprites: dict, dimensions: dict):
         """ Init method of the class
         :param name: the name of the ingredient
@@ -51,3 +52,8 @@ class Ingredient:
         
         if status == "cut" or self.chopping == True: # and cut_table_position == True:
             self.chopping = True
+
+    def chop(self):
+        """ Chops the ingredient if it is raw (only the egg can not be chopped, which stays the same """
+        if self.__status == "raw" and "chopped" in self.__sprites:
+            self.__status = "chopped"

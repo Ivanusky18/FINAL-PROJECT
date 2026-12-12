@@ -1,6 +1,7 @@
 {
     "board_width" : 192,
     "board_height" : 176,
+    "service_board_height" : 32,
 
     "sprites_dimensions": {
         "sprite_height" : 16, 
@@ -27,6 +28,14 @@
         "egg": {
         "raw": [64, 32]
         }
+    },
+
+    "ingredient_box": {
+        "TOMATO": "tomato",
+        "POTATO": "potato",
+        "ONION": "onion",
+        "CHORIZO": "chorizo",
+        "EGG": "egg"
     },
 
     "textures" : {"0" : ["ONION", "EGG", "CHORIZO", "WT", "CUT", "WT", "BLENDER", "WT", "WT", "WT", "WT", "DELIVERY"],
@@ -61,6 +70,11 @@
     },
 
     "walkable_textures" : ["F"],
+
+    "fails": {
+        "BLENDER": "blended_mess",
+        "PAN": "cooked_mess"
+    },
 
     "Chefs" : {
         "Chef1_up_act_nowalk" : [128 , 0],
@@ -135,6 +149,7 @@
         "gazpacho": [16, 64],
         "spanish_omelette": [32, 64],
         "broken_eggs": [48, 64],
-        "blended_mess": [64,64]
+        "blended_mess": [16, 128],
+        "pan_mess": [0, 128]
     }
 }
