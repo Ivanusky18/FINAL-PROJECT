@@ -150,6 +150,6 @@
         "spanish_omelette": [32, 64],
         "broken_eggs": [48, 64],
         "blended_mess": [16, 128],
-        "pan_mess": [0, 128]
+        "pan_mess": [0, 138]
     }
 }

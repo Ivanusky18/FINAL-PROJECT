@@ -161,3 +161,4 @@ class Board:
 
         # Drawing the timer
         pyxel.text(self.width - 30, 10, "Time:" + str(self.__timer), 7)
+# a       

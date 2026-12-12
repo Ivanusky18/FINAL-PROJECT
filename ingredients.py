@@ -57,3 +57,4 @@ class Ingredient:
         """ Chops the ingredient if it is raw (only the egg can not be chopped, which stays the same """
         if self.__status == "raw" and "chopped" in self.__sprites:
             self.__status = "chopped"
+#a
