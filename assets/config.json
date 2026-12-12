@@ -7,26 +7,31 @@
         "sprite_height" : 16, 
         "sprite_width" : 16
     },
+    
+    "icon_dimensions": {
+        "sprite_height": 8,
+        "sprite_width": 8
+    },
 
     "ingredients": {
         "chorizo": {
-        "raw": [48, 32],
-        "chopped": [48, 48]
+        "raw": [8, 40],
+        "chopped": [8, 56]
         },
         "potato": {
-        "raw": [16, 32],
-        "chopped": [16, 48]
+        "raw": [8, 32],
+        "chopped": [8, 48]
         },
         "onion": {
-        "raw": [32, 32],
-        "chopped": [32, 48]
+        "raw": [0, 40],
+        "chopped": [0, 56]
         },
         "tomato": {
         "raw": [0, 32],
         "chopped": [0, 48]
         },
         "egg": {
-        "raw": [64, 32]
+        "raw": [16, 32]
         }
     },
 

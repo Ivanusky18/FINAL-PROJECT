@@ -96,7 +96,7 @@ class Station:
         if chef.has_dish:
             # The name of the ingredient, from the configuration file
             name = self.__config["ingredient_box"][self.__kind]
-            chef.dish.new_ingredient(Ingredient(name, self.__config["ingredients"][name], self.__config["sprites_dimensions"]))
+            chef.dish.new_ingredient(Ingredient(name, self.__config["ingredients"][name], self.__config["icon_dimensions"]))
 
     def __use_chopping_board(self, chef):
         """ A chef with ingredients in the dish leaves them on the chopping board, where there are chopped.

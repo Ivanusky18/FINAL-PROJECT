@@ -40,7 +40,8 @@ class Board:
                           "ingredient_box": data.get("drawers"),
                           "ingredients": data.get("ingredients"),
                           "recipes": data.get("recipes"),
-                          "fails": data.get("fails")}
+                          "fails": data.get("fails"),
+                          "icon_dimensions": data.get("icon_dimensions")}
         self.__kitchen = Kitchen(data.get("textures"), data.get("textures_sprites"), data.get("sprites_dimensions"), data.get("walkable_textures"), data.get("Stations"), station_config)
 
         # This attribute will count the seconds
