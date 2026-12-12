@@ -37,7 +37,7 @@ class Board:
         # Creating the attributes for the kitchen
         station_config = {"dish_sprites": data.get("dish_sprites"),
                           "sprites_dimensions": data.get("sprites_dimensions"),
-                          "ingredient_box": data.get("drawers"),
+                          "ingredient_box": data.get("ingredient_box"),
                           "ingredients": data.get("ingredients"),
                           "recipes": data.get("recipes"),
                           "fails": data.get("fails"),
@@ -147,7 +147,7 @@ class Board:
             pyxel.blt(element[1], element[2], *self.__kitchen.image(element[0]))
 
         # Drawing the dishes left on the stations
-        for element in self.__kitchen.dishes:
+        for element in self.__kitchen.contents:
             pyxel.blt(element[0], element[1], *element[2], 0)
         
         # Drawing the chefs (parameters of pyxel.blt are (x, y, sprite_tuple). The * is used to unpack the sprite tuple)
@@ -156,10 +156,11 @@ class Board:
 
         # If the chef carries a dish, it is drawn above the chef
         if self.__chef.has_dish:
-            pyxel.blt(self.__chef.x, self.__chef.y - 10, *self.__chef.dish.image, 0)
+            for element in self.__chef.dish.images:
+                pyxel.blt(self.__chef.x + element[0], self.__chef.y - 10 + element[1], *element[2], 0)
         if self.__chef2.has_dish:
-            pyxel.blt(self.__chef2.x, self.__chef2.y - 10, *self.__chef2.dish.image, 0)   
+            for element in self.__chef2.dish.images:
+                pyxel.blt(self.__chef2.x + element[0], self.__chef2.y - 10 + element[1], *element[2], 0)
 
         # Drawing the timer
         pyxel.text(self.width - 30, 10, "Time:" + str(self.__timer), 7)
-# a       

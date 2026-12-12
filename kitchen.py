@@ -45,20 +45,17 @@ class Kitchen:
                 sprite = self.__sprites[text]
                 scanner.append((text, x, y))
         return scanner
-
+    
     @property
-    def dishes(self) -> list:
-        """ Read only: the dishes left on the stations, as a list of tuples (x, y, image) to draw them """
+    def contents(self) -> list:
+        """ Read only: what is on the stations, as a list of tuples (x, y, image) to draw them """
         result = []
         for tile in self.__stations:
-            station = self.__stations[tile]
-            if station.has_station_dish:
-                # tile is (row, column): we turn it into the pixel coordinates of the tile
-                x = tile[1] * self.__dimensions["sprite_width"]
-                y = 32 + tile[0] * self.__dimensions["sprite_height"]
-                result.append((x, y, station.dish.image))
+            x = tile[1] * self.__dimensions["sprite_width"]
+            y = 32 + tile[0] * self.__dimensions["sprite_height"]
+            for element in self.__stations[tile].images:
+                result.append((x + element[0], y + element[1], element[2]))
         return result
-
     # Methods
     def image(self, texture: str) -> tuple:
         """ Returns the image of a texture as pyxel needs it:

@@ -3,12 +3,11 @@ class Dish:
         """ Method that created the class.
         :param sprites: the sprites for the dishes (empty, gazpacho, ...)
         :param dimensions: the dimensions of the sprites
-        :param ingredients: the ingredients the dish has
-        :param recipe: the possible dishes which can be prepared """
+        """
         self.__sprites = sprites
         self.__dimensions = dimensions
 
-        # The ingredients and recipe attributes always start as empty lists / strings, because every dish is empty at a start:
+        # The ingredients and recipe always start as empty lists / strings, because every dish is empty at a start:
         self.__ingredients = []
         self.__recipe = ""
 
@@ -35,6 +34,15 @@ class Dish:
     def is_empty(self) -> bool:
         """ Read only: True if the dish has no ingredients and no preparation """
         return len(self.__ingredients) == 0 and self.__recipe == ""
+
+    @property
+    def images(self) -> list:
+        """ Read only: the dish and its ingredients, as a list of tuples (x, y, image).
+        The dish goes first, so that the ingredients are drawn on top """
+        result = [(0, 0, self.image)]
+        for position in range(len(self.__ingredients)):
+            result.append(self.__ingredients[position].image_in_grid(position))
+        return result
         
     # Setters
     @recipe.setter

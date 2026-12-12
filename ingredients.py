@@ -3,6 +3,8 @@ class Ingredient:
     def __init__(self, name: str, sprites: dict, dimensions: dict):
         """ Init method of the class
         :param name: the name of the ingredient
+        :param sprites: the sprites for the ingredients
+        :dimensions: the sizes of the sprites used for this class
         """
 
         # Setting the attributes
@@ -40,21 +42,20 @@ class Ingredient:
             self.__name = value.lower()
 
     # Methods
-    def cut(self, status: str):
-        """ This method cuts the ingredients 
-        :param status: indicates whether the ingredient is or not cut
-        """
-        STATUS = ("cut", "not cut")
-        if not isinstance(status, str):
-            raise TypeError("The status must be a string")
-        elif status.lower() not in STATUS:
-            raise ValueError("The status must be in status")
-        
-        if status == "cut" or self.chopping == True: # and cut_table_position == True:
-            self.chopping = True
-
     def chop(self):
         """ Chops the ingredient if it is raw (only the egg can not be chopped, which stays the same """
         if self.__status == "raw" and "chopped" in self.__sprites:
             self.__status = "chopped"
-#a
+
+    def image_in_grid(self, position: int) -> tuple:
+        """ Returns the image of the ingredient placed in a 2 x 2 grid inside a tile, so that several
+        ingredients fit on a dish or on a chopping board
+        :param position: the position of the ingredient in its list (0 top left, 1 top right, 2 bottom left, 3 bottom right)
+        :return: the tuple (dx, dy, image), where dx and dy are the position inside the tile
+        """
+        # The grid has 4 places: from the fifth ingredient on, it starts again from the top left
+        position = position % 4
+        # Column (0 or 1) and row (0 or 1) of the grid, multiplied by the size of the icon
+        x = (position % 2) * self.__dimensions["sprite_width"]
+        y = (position // 2) * self.__dimensions["sprite_height"]
+        return (x, y, self.image)

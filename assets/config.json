@@ -7,7 +7,7 @@
         "sprite_height" : 16, 
         "sprite_width" : 16
     },
-    
+
     "icon_dimensions": {
         "sprite_height": 8,
         "sprite_width": 8
@@ -155,6 +155,6 @@
         "spanish_omelette": [32, 64],
         "broken_eggs": [48, 64],
         "blended_mess": [16, 128],
-        "pan_mess": [0, 138]
+        "cooked_mess": [0, 128]
     }
 }

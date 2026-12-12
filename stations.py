@@ -9,18 +9,17 @@ class Station:
         """ Init method of the class
         :param kind: the type of station. This is, the name of its texture in the layout (comes from the kitchen class)
         :param config: the data of the json file that the stations need (is one problem we could solve in this way)
-        :param dish: the dish there is on a station
-        :param ingredients: the ingredient or ingredients there are on a station
-        :param preparation: what the pan or blender have inside (recipe in process or mess)
         """
 
         # The kind never changes, so it has no setter and we check it here
         if not isinstance(kind, str):
             raise TypeError("The kind of the station must be a string")
         
-        # Setting the attributes
+        # Setting
         self.__kind = kind
         self.__config = config
+
+        #
         self.__dish = None
 
         # Initially the chopping board, blender and pan will have no ingredients
@@ -41,11 +40,23 @@ class Station:
         return self.__dish is not None
 
     @property
-    def dish(self):
-        """ Read only: the dish on the station """
-        if self.__dish is None:
-            raise ValueError("The station has no dish")
-        return self.__dish
+    def images(self) -> list:
+        """ Read only: what is on the station, as a list of tuples (dx, dy, image), where dx and dy
+        are the position inside the tile. Empty list if there is nothing on the station """
+        result = []
+        if self.has_station_dish:
+            # Worktop or hand-over surface with a dish: the dish and its ingredients
+            result = self.__dish.images
+        elif self.__preparation != "":
+            # Blender or pan with a preparation: we draw the sprite of that finished dish
+            sprite = self.__config["dish_sprites"][self.__preparation]
+            dimensions = self.__config["sprites_dimensions"]
+            result.append((0, 0, (0, sprite[0], sprite[1], dimensions["sprite_width"], dimensions["sprite_height"])))
+        else:
+            # Chopping board: its ingredients in the grid (if there are none, the list stays empty)
+            for position in range(len(self.__ingredients)):
+                result.append(self.__ingredients[position].image_in_grid(position))
+        return result
 
     # Methods
     def interact(self, chef):
@@ -86,7 +97,7 @@ class Station:
             self.__dish = None
         elif chef.has_dish and self.has_station_dish:
             if len(chef.dish.ingredients) > 0 and self.__dish.recipe == "":
-                for ingredient in chef.dish.take_ingredients_to_station():
+                for ingredient in chef.dish.take_ingredient_to_station():
                     self.__dish.new_ingredient(ingredient)
 
     def __use_ingredient_box(self, chef):
@@ -124,42 +135,41 @@ class Station:
         if chef.has_dish:
             dish = chef.dish
             if len(dish.ingredients) > 0 and self.__preparation == "":
-                self.__preparation = self.__find_recipe(dish.take_ingredients_to_station())
+                self.__preparation = self.__find_recipe(dish.take_ingredient_to_station())
             elif dish.is_empty and self.__preparation != "":
                 dish.recipe = self.__preparation
                 self.__preparation = ""
     
-    # def __find_recipe(self, ingredients: list) -> str:
-    #    """ Checks which recipe of this piece of equipment the ingredients form
-    #    :param ingredients: the list of Ingredient objects that go into the equipment
-    #    :return: the name of the recipe, or the failed preparation of this equipment if they form none
-    #    """
-    #    # The ingredients as [name, status] pairs, the same format as the recipes in the configuration file
-    #    pairs = []
-    #    for ingredient in ingredients:
-    #        pairs.append([ingredient.name, ingredient.status])
+    def __find_recipe(self, ingredients: list) -> str:
+        """ Checks which recipe of this piece of equipment the ingredients form
+        :param ingredients: the list of Ingredient objects that go into the equipment
+        :return: the name of the recipe, or the failed preparation of this equipment if they form none
+        """
+        # The ingredients as [name, status] pairs, the same format as the recipes in the configuration file
+        pairs = []
+        for ingredient in ingredients:
+            pairs.append([ingredient.name, ingredient.status])
 
         # If no recipe matches, the equipment still does its job (blends or cooks)
-    #    result = self.__config["equipment"][self.__kind]
-    #    recipes = self.__config["recipes"]
-    #    for name in recipes:
+        result = self.__config["fails"][self.__kind]
+        recipes = self.__config["recipes"]
+        for name in recipes:
             # The recipe must be made in this equipment and have exactly the same ingredients
-    #        if recipes[name]["equipment"] == self.__kind and self.__same_ingredients(pairs, recipes[name]["ingredients"]):
-    #            result = name
-    #    return result
+            if recipes[name]["equipment"] == self.__kind and self.__same_ingredients(pairs, recipes[name]["ingredients"]):
+                result = name
+        return result
 
-    # def __same_ingredients(self, pairs: list, expected: list) -> bool:
-    #    """ Checks if two lists have the same ingredients, in any order.
-    #    It works because no recipe has the same ingredient twice
-    #    :param pairs: the [name, status] pairs of the ingredients that go into the equipment
-    #    :param expected: the [name, status] pairs of the ingredients of a recipe
-    #    :return: True if both lists have the same ingredients
-    #    """
+    def __same_ingredients(self, pairs: list, expected: list) -> bool:
+        """ Checks if two lists have the same ingredients, in any order.
+        It works because no recipe has the same ingredient twice
+        :param pairs: the [name, status] pairs of the ingredients that go into the equipment
+        :param expected: the [name, status] pairs of the ingredients of a recipe
+        :return: True if both lists have the same ingredients
+        """
         # Nothing can be missing or extra, so both lists must have the same length
-    #    same = len(pairs) == len(expected)
+        same = len(pairs) == len(expected)
         # And each ingredient of the recipe must be among the ones that go in
-    #    for item in expected:
-    #        if item not in pairs:
-    #            same = False
-    #    return same
-#a 
+        for item in expected:
+            if item not in pairs:
+                same = False
+        return same
