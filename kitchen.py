@@ -43,7 +43,7 @@ class Kitchen:
                 x = column * self.__dimensions["sprite_width"] # This takes the x coordinate of the sprite in the layout
                 y = 32 + row * self.__dimensions["sprite_width"] # This takes de y coordinate of the sprite in the layout In each turn it takes a tuple of three elements: text, x and y
                 sprite = self.__sprites[text]
-                scanner.append((text, x, y))
+                scanner.append((text, y, y))
         return scanner
 
     @property
