@@ -1,4 +1,5 @@
 class Dish:
+    """ This class represents the dishes, which can be either empty, or hold ingredients or a prepared recipe"""
     def __init__(self, sprites: dict, dimensions: dict):
         """ Method that created the class.
         :param sprites: the sprites for the dishes (empty, gazpacho, ...)
@@ -7,7 +8,7 @@ class Dish:
         self.__sprites = sprites
         self.__dimensions = dimensions
 
-        # The ingredients and recipe always start as empty lists / strings, because every dish is empty at a start:
+        # The ingredients and recipe always start as empty lists/strings, because every dish is empty at a start:
         self.__ingredients = []
         self.__recipe = ""
 
@@ -19,6 +20,7 @@ class Dish:
 
     @property
     def recipe(self) -> str:
+        """Returns the name of the prepared recipe, or an empty string."""
         return self.__recipe
 
     @property

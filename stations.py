@@ -28,6 +28,12 @@ class Station:
         # Initially, the pan and the blender will have nothing inside
         self.__preparation = ""
 
+    def new_level_reset(self):
+        '''Clears the content of the stations'''
+        self.__dish = None
+        self.__ingredients = []
+        self.__preparation = ""
+
     # Properties
     @property
     def kind(self) -> str:
@@ -66,8 +72,13 @@ class Station:
         """
         if self.__kind == "PLATES":
             self.__use_plates(chef)
+        elif self.__kind == "BIN":
+            if chef.has_dish: # If the chef doesn't have a dish, nothingh happens and the program keeps working
+                chef.dish.clear() # It empties the dish, but the chef keeps it
         elif self.__kind in ("WT", "CONNECTION"):
             self.__use_wt_connection(chef)
+        elif self.__kind == "DELIVERY":
+            return self.__delivery(chef)
         elif self.__kind in self.__config["ingredient_box"]:
             self.__use_ingredient_box(chef)
         elif self.__kind == "CUT":
@@ -173,3 +184,14 @@ class Station:
             if item not in pairs:
                 same = False
         return same
+
+    def __delivery(self, chef):
+        '''Removes a dish from the chef and returns the recipe in it'''
+        result = None
+        if chef.has_dish and not chef.dish.is_empty:
+            result = chef.dish.recipe
+            # Extra ingredients make the dish a wrong recipe
+            if len(chef.dish.ingredients) > 0:
+                result = ""
+            chef.leave_dish()
+        return result

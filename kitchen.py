@@ -30,6 +30,7 @@ class Kitchen:
     # Properties
     @property
     def textures(self) -> dict:
+        """Returns the kitchen layout."""
         return self.__textures
 
     @property
@@ -83,7 +84,12 @@ class Kitchen:
         """ The chef uses the station of the tile they are facing
         :param chef: the chef that pressed the action key
         """
+        result = None
         tile = chef.facing_tile
         if tile in self.__stations:
-            self.__stations[tile].interact(chef)     
-# a
+            result = self.__stations[tile].interact(chef)   
+        return result
+    def new_level_reset(self):
+                '''Clears the kitchen'''
+                for tile in self.__stations:
+                    self.__stations[tile].new_level_reset()

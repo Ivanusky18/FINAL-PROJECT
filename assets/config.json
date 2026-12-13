@@ -2,6 +2,12 @@
     "board_width" : 192,
     "board_height" : 176,
     "service_board_height" : 32,
+    "service_duration": 180,
+
+    "chef_start_positions": {
+    "chef1": [96, 64],
+    "chef2": [96, 128]
+    },
 
     "sprites_dimensions": {
         "sprite_height" : 16, 

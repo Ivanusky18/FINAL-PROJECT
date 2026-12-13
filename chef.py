@@ -40,10 +40,12 @@ class Chef:
     # Properties
     @property
     def x(self) -> int:
+        """Chef's horizontal position."""
         return self.__x
 
     @property
     def y(self) -> int:
+        """Chef's vertical position."""
         return self.__y
 
     @property
@@ -220,4 +222,13 @@ class Chef:
         dish = self.dish
         self.__dish = None
         return dish
-# a
+
+    def reset(self, x: int, y: int):
+        '''Moves the chef to the starting position without a dish'''
+        self.x = x
+        self.y = y
+        self.__direction = "down"
+        self.__dish = None
+        self.walking = False
+        self.walk_frame = False
+        self.walk_counter = 0
