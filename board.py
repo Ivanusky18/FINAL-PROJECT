@@ -1,26 +1,21 @@
 # Importing the pyxel library
 import pyxel
+# Importing the json library to be able to read the configuration file
+import json
+# Importing random numbers for the orders
+import random
 # Importing the Chef class
 from chef import Chef
 # Importing the Kitchen class
 from kitchen import Kitchen
 # Importing Order class
 from order import Order
-# Importing the json library to be able to read the configuration file
-import json
-# Importing random numbers for the orders
-import random
 
 class Board:
-    """ This class contains a simple board """
+    """ This class contains a simple board. It reads the configuration file and creates objects """
     def __init__(self, file_name: str):     
         """ Method that creates the board.
-        :param width: the width of the board
-        :param height: the height of the board
-        :param chef: the object of the first chef, the one in the upper part of the kitchen
-        :param chef2: the object of the second chef, the one in the lower part of the kitchen
-        :param kitchen: the object of the kitchen occupied by the chefs
-        :param timer: for counting the number of seconds
+        :param file_name: path of the json configuration file
         """
 
         # Opening the file so that the board can access the whole json file
@@ -29,14 +24,12 @@ class Board:
             data = json.load(file)
 
         # Setting the width and height attributes for the board, obtained from the json file
-        # These are the only non-private attributes in the Board class, so boyh have a property and a setter
+        # These are the only non-private attributes in the Board class, so both have a property and a setter
         self.width = data.get("board_width")
         self.height = data.get("board_height")
 
-        # Positions of the chefs
+        # The board will contain two chefs in their starting positions.
         self.__chef_starting_positions = data.get("chef_start_positions")
-
-        # The board will contain a Chef in the middle of it, so one of the attributes of the board will be a Chef object. 
         # Note that what is at the middle of the board is the top left corner of the chef.
         self.__chef = Chef(self.__chef_starting_positions["chef1"][0], self.__chef_starting_positions["chef1"][1], "upper", data.get("Chefs"), data.get("sprites_dimensions"), data.get("service_board_height"))
         self.__chef2 = Chef(self.__chef_starting_positions["chef2"][0], self.__chef_starting_positions["chef2"][1], "lower", data.get("Chefs"), data.get("sprites_dimensions"), data.get("service_board_height"))
@@ -49,7 +42,7 @@ class Board:
                           "recipes": data.get("recipes"),
                           "fails": data.get("fails"),
                           "icon_dimensions": data.get("icon_dimensions")}
-        self.__kitchen = Kitchen(data.get("textures"), data.get("textures_sprites"), data.get("sprites_dimensions"), data.get("walkable_textures"), data.get("Stations"), station_config)
+        self.__kitchen = Kitchen(data.get("textures"), data.get("textures_sprites"), data.get("sprites_dimensions"), data.get("walkable_textures"), data.get("service_board_height"), data.get("Stations"), station_config)
 
         self.__recipes = data.get("recipes")
 
@@ -60,7 +53,7 @@ class Board:
         self.__timer = data.get("service_duration")
         self.__level_duration = self.__timer
 
-        # This attribute will set the time
+        # This attribute will set the seconds since the game started
         self.__time = 0
 
         # The first level --> 4 orders; each level adds 1 more
@@ -70,10 +63,9 @@ class Board:
         self.__order_interval = self.__timer // self.__orders_per_level
         self.__next_order_time = 3
 
-        # This attribute will count the succeslful orders
+        # This attribute will count the successful orders
         self.__score = 0
-
-        # This attribute wll count the number of failed orders
+        # This attribute will count the number of failed orders
         self.__failures = 0
 
         # This attribute says if the game has finished
@@ -126,49 +118,41 @@ class Board:
         if self.__game_over: # Game over --> No necessity of update more
             return
 
-        # To put the chef in the default position when not walking    
-        self.__chef.walking = False
-        self.__chef2.walking = False
-
         # By using elifs (personal choice) the chef can only move in one direction at the same time
         # To move the first chef
         if pyxel.btn(pyxel.KEY_A):
-            self.__chef.move("left", self.width, self.height, self.__kitchen.collition(self.__chef.x - 1, self.__chef.y))
+            self.__chef.move("left", self.width, self.height, self.__kitchen.collision(self.__chef.x - 1, self.__chef.y))
         elif pyxel.btn(pyxel.KEY_D):
-            self.__chef.move("right", self.width, self.height, self.__kitchen.collition(self.__chef.x + 1, self.__chef.y))
+            self.__chef.move("right", self.width, self.height, self.__kitchen.collision(self.__chef.x + 1, self.__chef.y))
         elif pyxel.btn(pyxel.KEY_W):
-            self.__chef.move("up", self.width, self.height, self.__kitchen.collition(self.__chef.x, self.__chef.y - 1))
+            self.__chef.move("up", self.width, self.height, self.__kitchen.collision(self.__chef.x, self.__chef.y - 1))
         elif pyxel.btn(pyxel.KEY_S):
-            self.__chef.move("down", self.width, self.height, self.__kitchen.collition(self.__chef.x, self.__chef.y + 1))
+            self.__chef.move("down", self.width, self.height, self.__kitchen.collision(self.__chef.x, self.__chef.y + 1))
+        else:
+            self.__chef.not_walking()
         # To move the second chef
         if pyxel.btn(pyxel.KEY_LEFT):
-            self.__chef2.move("left", self.width, self.height, self.__kitchen.collition(self.__chef2.x - 1, self.__chef2.y))
+            self.__chef2.move("left", self.width, self.height, self.__kitchen.collision(self.__chef2.x - 1, self.__chef2.y))
         elif pyxel.btn(pyxel.KEY_RIGHT):
-            self.__chef2.move("right", self.width, self.height, self.__kitchen.collition(self.__chef2.x + 1, self.__chef2.y))
+            self.__chef2.move("right", self.width, self.height, self.__kitchen.collision(self.__chef2.x + 1, self.__chef2.y))
         elif pyxel.btn(pyxel.KEY_UP):
-            self.__chef2.move("up", self.width, self.height, self.__kitchen.collition(self.__chef2.x, self.__chef2.y - 1))
+            self.__chef2.move("up", self.width, self.height, self.__kitchen.collision(self.__chef2.x, self.__chef2.y - 1))
         elif pyxel.btn(pyxel.KEY_DOWN):
-            self.__chef2.move("down", self.width, self.height, self.__kitchen.collition(self.__chef2.x, self.__chef2.y + 1))
-
-        # To
-        if not self.__chef.walking:
-            self.__chef.walk_counter = 0
-            self.__chef.walk_frame = False
-        if not self.__chef2.walking:
-            self.__chef2.walk_counter = 0
-            self.__chef2.walk_frame = False
+            self.__chef2.move("down", self.width, self.height, self.__kitchen.collision(self.__chef2.x, self.__chef2.y + 1))
+        else:
+            self.__chef2.not_walking()
 
         # For holding or acting the player has to press once at a time, so we use btnp
         if pyxel.btnp(pyxel.KEY_LSHIFT):
             delivered_recipe = self.__kitchen.act(self.__chef)
-            if delivered_recipe != None:
+            if delivered_recipe != "":
                 self.__serve_order(delivered_recipe)
         if pyxel.btnp(pyxel.KEY_RSHIFT):
             self.__kitchen.act(self.__chef2)
 
-        if self.__game_over: # If a failure caused game over --> Stop the update at this point
+        # If a failure caused game over --> Stop the update at this point
+        if self.__game_over: 
             return
-
         
         # We decrease the timer every 30 fps
         if (self.__timer > 0 and # The timer stops at 0
@@ -198,7 +182,7 @@ class Board:
                         self.__failure_number()
                     self.__current_orders.remove(order)
 
-        # Add an order when it is time for one and there is room (4 orders max)
+        # Add an order when it is time for one and there is room (3 orders max)
         if (self.__timer > 0 and self.__orders_created < self.__orders_per_level and self.__time >= self.__next_order_time
             and len(self.__current_orders) < 3 and not self.__game_over):
             self.__random_order()
@@ -217,8 +201,8 @@ class Board:
             self.__order_interval = self.__level_duration // self.__orders_per_level
             self.__next_order_time = self.__time + 3
 
-    # A private method for choosing a random order
     def __random_order(self):
+        """ A private method for choosing a random order """
         available_recipes = []
         for recipe in self.__recipes:
             available_recipes.append(recipe)
@@ -230,8 +214,8 @@ class Board:
         order = Order(next_order, time_limit)
         self.__current_orders.append(order)
 
-    def __serve_order(self, recipe_name):
-        '''Matches a delivered recipe and updates the score or failures.'''
+    def __serve_order(self, recipe_name: str):
+        """ Matches a delivered recipe and updates the score or failures """
         matching_order = None
         for order in self.__current_orders:
             if matching_order == None and order.customer_order == recipe_name:
@@ -259,8 +243,9 @@ class Board:
         pyxel.cls(0)
         
         if self.__game_over:
-            pyxel.text ((self.width // 2) - 20, self.height // 2, "GAME OVER", 8)
-            pyxel.text ((self.width // 2) - 52, (self.height // 2) + 10, "Game duration: " + str(self.__time) + " seconds", 2) 
+            pyxel.text ((self.width // 2) - 18, self.height // 2, "GAME OVER", 8)
+            pyxel.text((self.width // 2) - 20, (self.height // 2) + 10, "Score: " + str(self.__score), 7)
+            pyxel.text ((self.width // 2) - 52, (self.height // 2) + 20, "Game duration: " + str(self.__time) + " seconds", 6) 
             
         else:
             # Drawing the textures (floor, walls, worktop, stations...)

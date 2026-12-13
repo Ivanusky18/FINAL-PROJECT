@@ -1,31 +1,31 @@
 class Dish:
-    """ This class represents the dishes, which can be either empty, or hold ingredients or a prepared recipe"""
+    """ This class represents the dishes, which can be either empty, or hold ingredients or a prepared recipe """
     def __init__(self, sprites: dict, dimensions: dict):
-        """ Method that created the class.
+        """ Method that creates an empty dish
         :param sprites: the sprites for the dishes (empty, gazpacho, ...)
         :param dimensions: the dimensions of the sprites
         """
         self.__sprites = sprites
         self.__dimensions = dimensions
 
-        # The ingredients and recipe always start as empty lists/strings, because every dish is empty at a start:
+        # The ingredients and recipe always start as empty lists/strings, because every dish is empty at a start
         self.__ingredients = []
         self.__recipe = ""
 
     # Properties
     @property
     def ingredients(self) -> list:
-        """ Read only: the ingredients only change with the methods of the class """
+        """ Read only: the ingredients in the dish, which only change with the methods of the class """
         return self.__ingredients
 
     @property
     def recipe(self) -> str:
-        """Returns the name of the prepared recipe, or an empty string."""
+        """ Returns the name of the prepared recipe, or an empty string """
         return self.__recipe
 
     @property
     def image(self) -> tuple:
-        """ The image will be a read only attribute that returns the sprite of the dish with the corresponding recipe """
+        """ Read only: returns the sprite of the dish with the corresponding recipe """
         if self.__recipe == "":
             sprite = self.__sprites["empty"]
         else:
@@ -51,7 +51,7 @@ class Dish:
     def recipe(self, value: str):
         if not isinstance(value, str):
             raise TypeError("The recipe must be a string")
-        elif value not in self.__sprites:
+        elif value not in self.__sprites or value == "empty":
             raise ValueError("There is no sprite for that recipe")
         else:
             self.__recipe = value
@@ -67,9 +67,9 @@ class Dish:
         self.__ingredients.append(ingredient)
 
     def take_ingredient_to_station(self) -> list:
-        """ Takes all the ingredients out of the dish, which stays empty. The ingredients go to the dish on the worktop or connection
+        """ Takes all the ingredients out of the dish, which stays empty. 
+        The ingredients go to a chopping board, a blender, a pan or another dish
         """
         ingredients_to_station = self.__ingredients
         self.__ingredients = []
         return ingredients_to_station
-# a

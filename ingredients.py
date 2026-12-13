@@ -1,10 +1,10 @@
 class Ingredient:
-    """ This class contains all the ingredients used in the preparations """
+    """ This class represents an ingredient used for a preparation """
     def __init__(self, name: str, sprites: dict, dimensions: dict):
         """ Init method of the class
         :param name: the name of the ingredient
         :param sprites: the sprites for the ingredients
-        :dimensions: the sizes of the sprites used for this class
+        :param dimensions: the sizes of the sprites used for this class
         """
 
         # Setting the attributes
@@ -22,10 +22,9 @@ class Ingredient:
 
     @property
     def status(self) -> str:
-        """ The state is read only: it can only change using the chop method """
+        """ Read only: the status of the ingredient, it can only change using the chop() method """
         return self.__status
 
-    # We make image a read only attribute, so we eliminate the setter
     @property
     def image(self) -> tuple:
         """ Read only attribute: the image depends on the status of the ingredient """
@@ -48,10 +47,9 @@ class Ingredient:
             self.__status = "chopped"
 
     def image_in_grid(self, position: int) -> tuple:
-        """ Returns the image of the ingredient placed in a 2 x 2 grid inside a tile, so that several
-        ingredients fit on a dish or on a chopping board
+        """ Returns the image of the ingredient placed in a 2 x 2 grid inside a tile, so that several ingredients fit on a dish or on a chopping board
         :param position: the position of the ingredient in its list (0 top left, 1 top right, 2 bottom left, 3 bottom right)
-        :return: the tuple (dx, dy, image), where dx and dy are the position inside the tile
+        :return: the tuple (x, y, image), where x and y are the position inside the tile
         """
         # The grid has 4 places: from the fifth ingredient on, it starts again from the top left
         position = position % 4

@@ -8,30 +8,24 @@ class Station:
     def __init__(self, kind: str, config: dict):
         """ Init method of the class
         :param kind: the type of station. This is, the name of its texture in the layout (comes from the kitchen class)
-        :param config: the data of the json file that the stations need (is one problem we could solve in this way)
+        :param config: the data of the json file that the stations need
         """
 
         # The kind never changes, so it has no setter and we check it here
         if not isinstance(kind, str):
             raise TypeError("The kind of the station must be a string")
         
-        # Setting
+        # Setting the kind and the configuration
         self.__kind = kind
         self.__config = config
 
-        #
+        # Initially, there will be not dish left on the station
         self.__dish = None
 
-        # Initially the chopping board, blender and pan will have no ingredients
+        # Initially the chopping board will have no ingredients
         self.__ingredients = []
 
         # Initially, the pan and the blender will have nothing inside
-        self.__preparation = ""
-
-    def new_level_reset(self):
-        '''Clears the content of the stations'''
-        self.__dish = None
-        self.__ingredients = []
         self.__preparation = ""
 
     # Properties
@@ -65,26 +59,30 @@ class Station:
         return result
 
     # Methods
-    def interact(self, chef):
+    def interact(self, chef) -> str:
         """ Method that contains the action of the station which the chef is facing when pressing the action key.
         What happens depends on the kind of station
         :param chef: the chef that presses the action key
         """
+        result = ""
         if self.__kind == "PLATES":
             self.__use_plates(chef)
         elif self.__kind == "BIN":
-            if chef.has_dish: # If the chef doesn't have a dish, nothingh happens and the program keeps working
-                chef.dish.clear() # It empties the dish, but the chef keeps it
+            # If the chef doesn't have a dish, nothing happens and the program keeps working
+            if chef.has_dish:
+                # It empties the dish, but the chef keeps it
+                chef.dish.clear() 
         elif self.__kind in ("WT", "CONNECTION"):
             self.__use_wt_connection(chef)
         elif self.__kind == "DELIVERY":
-            return self.__delivery(chef)
+            result = self.__delivery(chef)
         elif self.__kind in self.__config["ingredient_box"]:
             self.__use_ingredient_box(chef)
         elif self.__kind == "CUT":
             self.__use_chopping_board(chef)
         elif self.__kind in self.__config["fails"]:
             self.__use_blender_pan(chef)
+        return result
 
     # A private method for each station functionality
     def __use_plates(self, chef):
@@ -110,6 +108,10 @@ class Station:
             if len(chef.dish.ingredients) > 0 and self.__dish.recipe == "":
                 for ingredient in chef.dish.take_ingredient_to_station():
                     self.__dish.new_ingredient(ingredient)
+            # A preparation goes into the other dish only if that dish is empty
+            elif chef.dish.recipe != "" and self.__dish.is_empty:
+                self.__dish.recipe = chef.dish.recipe
+                chef.dish.clear()
 
     def __use_ingredient_box(self, chef):
         """ Adds a new raw ingredient of its box to the dish the chef carries. Nothing happens if the chef is empty-handed
@@ -185,13 +187,21 @@ class Station:
                 same = False
         return same
 
-    def __delivery(self, chef):
-        '''Removes a dish from the chef and returns the recipe in it'''
-        result = None
+    def new_level_reset(self):
+        """ Clears the content of the stations """
+        self.__dish = None
+        self.__ingredients = []
+        self.__preparation = ""
+
+    def __delivery(self, chef) -> str:
+        """ Removes a dish from the chef and returns the recipe in it 
+        :param chef: the chef that presses the action key
+        """
+        result = ""
         if chef.has_dish and not chef.dish.is_empty:
             result = chef.dish.recipe
             # Extra ingredients make the dish a wrong recipe
             if len(chef.dish.ingredients) > 0:
-                result = ""
+                result = "wrong_dish"
             chef.leave_dish()
         return result

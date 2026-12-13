@@ -1,5 +1,6 @@
 # We need to import the library to be able to read the config.json
 from pathlib import Path
+# Importing the board class
 from board import Board
 
 # First we need to construct the path to the configuration file.
