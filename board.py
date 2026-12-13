@@ -46,6 +46,9 @@ class Board:
 
         self.__recipes = data.get("recipes")
 
+        self.__dish_sprites = data.get("dish_sprites")
+        self.__icon_dimensions = data.get("icon_dimensions")
+
         # Creating the list for the ongoing orders
         self.__current_orders = []
 
@@ -282,3 +285,6 @@ class Board:
                     time_colour = 7
                 y = 10 + pos * 7 # To prevent the orders from overlapping   
                 pyxel.text(2, y, order.customer_order + ": " + str(order.time_left), time_colour)
+                sprite = self.__dish_sprites[order.customer_order]
+                icon_y_pos = 8 + pos*8 # pos*8 separates the icons by 8 pyxels, the initial 8 moves them from the top edge of the services board
+                pyxel.blt(self.width - 80, icon_y_pos, 0, sprite[0], sprite[1], self.__icon_dimensions["sprite_width"], self.__icon_dimensions["sprite_height"], 0) 

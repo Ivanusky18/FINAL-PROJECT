@@ -18,11 +18,11 @@ class Order:
 
     @property
     def time_left(self) -> int:
-        """ Read only: the seconds left to serve the order  """
+        """ Read only: the seconds left to serve the order """
         return self.__time_left
 
     # Methods 
     def decrease_time(self):
-        """ To reduce second by second the timer of each order """
+        """ Reduces second by second the timer """
         if self.__time_left > 0:
             self.__time_left -= 1
