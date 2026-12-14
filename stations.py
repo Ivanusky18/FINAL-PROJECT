@@ -105,6 +105,7 @@ class Station:
             chef.take_dish(self.__dish)
             self.__dish = None
         elif chef.has_dish and self.has_station_dish:
+            # Ingredients can be added to the dish only if it doesn't already have a prepared recipe
             if len(chef.dish.ingredients) > 0 and self.__dish.recipe == "":
                 for ingredient in chef.dish.take_ingredient_to_station():
                     self.__dish.new_ingredient(ingredient)

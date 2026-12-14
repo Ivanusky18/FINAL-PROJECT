@@ -67,7 +67,7 @@ class Chef:
 
         width = self.__dimensions["sprite_width"]
         if self.direction == "left":
-            width = -width
+            width = -width # A negative width draws the sprite as in a mirror
 
         # Chef carrying a dish sprite
         if self.has_dish:

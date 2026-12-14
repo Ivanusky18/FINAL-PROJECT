@@ -21,7 +21,7 @@ class Kitchen:
         self.__walkable_textures = walkable_textures
         self.__service_board_height = service_board_height
         self.__stations = {}
-        for key in self.__textures:
+        for key in self.__textures: # Each key represents a row number. It contins the value of the textures of that row. 
             row = int(key)
             for column in range(len(self.__textures[key])):
                 texture = self.__textures[key][column]

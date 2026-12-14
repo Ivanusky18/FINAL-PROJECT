@@ -150,7 +150,7 @@ class Board:
             delivered_recipe = self.__kitchen.act(self.__chef)
             if delivered_recipe != "":
                 self.__serve_order(delivered_recipe)
-        if pyxel.btnp(pyxel.KEY_RSHIFT):
+        if pyxel.btnp(pyxel.KEY_RSHIFT): # Only the first chef deliver, so return is not necessary here
             self.__kitchen.act(self.__chef2)
 
         # If a failure caused game over --> Stop the update at this point
@@ -192,6 +192,7 @@ class Board:
             self.__orders_created += 1
             self.__next_order_time += self.__order_interval
 
+        # When a level ends, everithing goes back to the original position
         if self.__timer == 0:
             self.__level += 1
             self.__timer = self.__level_duration
