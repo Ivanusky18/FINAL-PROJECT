@@ -47,13 +47,12 @@ class Ingredient:
             self.__status = "chopped"
 
     def image_in_grid(self, position: int) -> tuple:
-        """ Returns the image of the ingredient placed in a 2 x 2 grid inside a tile, so that several ingredients fit on a dish or on a chopping board
+        """ Places the ingredients sprites in a 2 x 2 grid inside the dish, so that several ingredients fit well
         :param position: the position of the ingredient in its list (0 top left, 1 top right, 2 bottom left, 3 bottom right)
-        :return: the tuple (x, y, image), where x and y are the position inside the tile
         """
-        # The grid has 4 places: from the fifth ingredient on, it starts again from the top left
+        # The grid has 4 places, so:
         position = position % 4
-        # Column (0 or 1) and row (0 or 1) of the grid, multiplied by the size of the icon
+        # Column and row of the 2 by 2 grid
         x = (position % 2) * self.__dimensions["sprite_width"]
         y = (position // 2) * self.__dimensions["sprite_height"]
         return (x, y, self.image)

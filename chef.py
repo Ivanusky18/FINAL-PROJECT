@@ -56,7 +56,6 @@ class Chef:
     @property
     def image(self) -> tuple:
         """ The image will be a read only attribute, that will depend initially on the POSITION
-        The initial sprite will be always the same, so no parameter is needed
         In Pyxel the image is a tuple with the coordinates of the image in the image bank.
         The tuple is (image_bank, starting_x, starting_y, horizontal_size, vertical_size)
         We make image a read only calculated property. 
@@ -170,8 +169,7 @@ class Chef:
         elif not isinstance(blocked, bool):
             raise TypeError("The blocked parameter must be a boolean")
         
-        # We convert the direction to lower case to avoid problems with upper case letters
-        direction = direction.lower()
+        direction = direction.lower() # To avoid problems
         self.__direction = direction
         
         # The (0, 0) position of the chef is the top left corner of the sprite. 

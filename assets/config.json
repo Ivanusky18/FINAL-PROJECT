@@ -83,8 +83,8 @@
     "walkable_textures" : ["F"],
 
     "fails": {
-        "BLENDER": "blended_mess",
-        "PAN": "cooked_mess"
+        "BLENDER": "blender_fail",
+        "PAN": "pan_fail"
     },
 
     "Chefs" : {
@@ -160,7 +160,7 @@
         "gazpacho": [16, 64],
         "spanish_omelette": [32, 64],
         "broken_eggs": [48, 64],
-        "blended_mess": [16, 128],
-        "cooked_mess": [0, 128]
+        "blender_fail": [16, 128],
+        "pan_fail": [0, 128]
     }
 }

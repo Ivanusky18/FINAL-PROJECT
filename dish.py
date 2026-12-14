@@ -39,8 +39,8 @@ class Dish:
 
     @property
     def images(self) -> list:
-        """ Read only: the dish and its ingredients, as a list of tuples (x, y, image).
-        The dish goes first, so that the ingredients are drawn on top """
+        """ Read only: the dish and its ingredients on top, as a list of tuples (x, y, image).
+        """
         result = [(0, 0, self.image)]
         for position in range(len(self.__ingredients)):
             result.append(self.__ingredients[position].image_in_grid(position))
@@ -67,8 +67,7 @@ class Dish:
         self.__ingredients.append(ingredient)
 
     def take_ingredient_to_station(self) -> list:
-        """ Takes all the ingredients out of the dish, which stays empty. 
-        The ingredients go to a chopping board, a blender, a pan or another dish
+        """ Takes all the ingredients out of the dish, they to a chopping board, a blender, a pan...
         """
         ingredients_to_station = self.__ingredients
         self.__ingredients = []

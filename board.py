@@ -256,7 +256,7 @@ class Board:
                 pyxel.blt(element[1], element[2], *self.__kitchen.image(element[0]))
 
             # Drawing the dishes left on the stations
-            for element in self.__kitchen.contents:
+            for element in self.__kitchen.station_images:
                 pyxel.blt(element[0], element[1], *element[2], 0)
             
             # Drawing the chefs (parameters of pyxel.blt are (x, y, sprite_tuple). The * is used to unpack the sprite tuple)

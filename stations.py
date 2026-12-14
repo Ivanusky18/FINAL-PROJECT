@@ -72,7 +72,7 @@ class Station:
             if chef.has_dish:
                 # It empties the dish, but the chef keeps it
                 chef.dish.clear() 
-        elif self.__kind in ("WT", "CONNECTION"):
+        elif self.__kind == "WT" or self.__kind == "CONNECTION":
             self.__use_wt_connection(chef)
         elif self.__kind == "DELIVERY":
             result = self.__delivery(chef)
@@ -159,16 +159,16 @@ class Station:
         :return: the name of the recipe, or the failed preparation of this equipment if they form none
         """
         # The ingredients as [name, status] pairs, the same format as the recipes in the configuration file
-        pairs = []
+        ingredient_pairs = []
         for ingredient in ingredients:
-            pairs.append([ingredient.name, ingredient.status])
+            ingredient_pairs.append([ingredient.name, ingredient.status])
 
         # If no recipe matches, the equipment still does its job (blends or cooks)
         result = self.__config["fails"][self.__kind]
         recipes = self.__config["recipes"]
         for name in recipes:
             # The recipe must be made in this equipment and have exactly the same ingredients
-            if recipes[name]["equipment"] == self.__kind and self.__same_ingredients(pairs, recipes[name]["ingredients"]):
+            if recipes[name]["equipment"] == self.__kind and self.__same_ingredients(ingredient_pairs, recipes[name]["ingredients"]):
                 result = name
         return result
 
