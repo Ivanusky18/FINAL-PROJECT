@@ -41,19 +41,18 @@ class Station:
 
     @property
     def images(self) -> list:
-        """ Read only: what is on the station, as a list of tuples (dx, dy, image), where dx and dy
-        are the position inside the tile. Empty list if there is nothing on the station """
+        """ Read only: it gives what has to be drawn above the station """
         result = []
         if self.has_station_dish:
-            # Worktop or hand-over surface with a dish: the dish and its ingredients
+            # If it is a worktop, we need the dish
             result = self.__dish.images
         elif self.__preparation != "":
-            # Blender or pan with a preparation: we draw the sprite of that finished dish
+            # If it is a blender or pan with a preparation, we need the sprite of that finished dish
             sprite = self.__config["dish_sprites"][self.__preparation]
             dimensions = self.__config["sprites_dimensions"]
             result.append((0, 0, (0, sprite[0], sprite[1], dimensions["sprite_width"], dimensions["sprite_height"])))
         else:
-            # Chopping board: its ingredients in the grid (if there are none, the list stays empty)
+            # If it is a chopping board, we need the ingredients in the grid
             for position in range(len(self.__ingredients)):
                 result.append(self.__ingredients[position].image_in_grid(position))
         return result
