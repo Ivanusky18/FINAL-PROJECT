@@ -154,16 +154,15 @@ class Station:
                 self.__preparation = ""
     
     def __find_recipe(self, ingredients: list) -> str:
-        """ Checks which recipe of this piece of equipment the ingredients form
-        :param ingredients: the list of Ingredient objects that go into the equipment
-        :return: the name of the recipe, or the failed preparation of this equipment if they form none
+        """ Checks which recipe the ingredients form in the blender or pan
+        :param ingredients: the list of Ingredient objects that are candidates to cook a recipe
         """
-        # The ingredients as [name, status] pairs, the same format as the recipes in the configuration file
+        # The ingredients have to be in [name, status] format, the same as the recipes in the json
         ingredient_pairs = []
         for ingredient in ingredients:
             ingredient_pairs.append([ingredient.name, ingredient.status])
 
-        # If no recipe matches, the equipment still does its job (blends or cooks)
+        # If no recipe matches the pan or blender, they still cook, but it will be a fail
         result = self.__config["fails"][self.__kind]
         recipes = self.__config["recipes"]
         for name in recipes:
@@ -172,18 +171,16 @@ class Station:
                 result = name
         return result
 
-    def __same_ingredients(self, pairs: list, expected: list) -> bool:
+    def __same_ingredients(self, in_equipment: list, recipe_ingredients: list) -> bool:
         """ Checks if two lists have the same ingredients, in any order.
-        It works because no recipe has the same ingredient twice
-        :param pairs: the [name, status] pairs of the ingredients that go into the equipment
-        :param expected: the [name, status] pairs of the ingredients of a recipe
-        :return: True if both lists have the same ingredients
+        :param in_equipment: the [name, status] of the ingredients that go inside the pan or blender
+        :param recipe_ingredients: the [name, status] pairs of ingredients that a recipe uses
         """
-        # Nothing can be missing or extra, so both lists must have the same length
-        same = len(pairs) == len(expected)
-        # And each ingredient of the recipe must be among the ones that go in
-        for item in expected:
-            if item not in pairs:
+        same = True
+        if len(in_equipment) != len(recipe_ingredients):
+            same = False
+        for ingredient in recipe_ingredients:
+            if ingredient not in in_equipment:
                 same = False
         return same
 
